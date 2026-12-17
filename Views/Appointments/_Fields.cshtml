@@ -1,0 +1,34 @@
+@model AppointmentFormViewModel
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="mb-3">
+    <label asp-for="PetId" class="form-label"></label>
+    <select asp-for="PetId" asp-items="Model.Pets" class="form-select"><option value="0">Choose a pet</option></select>
+    <span asp-validation-for="PetId" class="text-danger"></span>
+    @if (!Model.Pets.Any())
+    {
+        <div class="form-text text-danger">No pets found. <a asp-controller="Pets" asp-action="Create">Add a pet first</a>.</div>
+    }
+</div>
+<div class="mb-3">
+    <label asp-for="ServiceId" class="form-label"></label>
+    <select asp-for="ServiceId" asp-items="Model.Services" class="form-select"><option value="0">Choose a service</option></select>
+    <span asp-validation-for="ServiceId" class="text-danger"></span>
+</div>
+@if (User.IsInRole("Admin"))
+{
+    <div class="mb-3">
+        <label asp-for="GroomerId" class="form-label"></label>
+        <select asp-for="GroomerId" asp-items="Model.Groomers" class="form-select"><option value="">Assign automatically</option></select>
+    </div>
+}
+<div class="mb-3">
+    <label asp-for="ScheduledAt" class="form-label"></label>
+    <input type="datetime-local" name="ScheduledAt" id="ScheduledAt" value="@Model.ScheduledAt.ToString("yyyy-MM-ddTHH:mm")" step="900" class="form-control" />
+    <span asp-validation-for="ScheduledAt" class="text-danger"></span>
+    <div class="form-text">Shop hours: 9:00 AM to 6:00 PM. A free groomer is assigned automatically.</div>
+</div>
+<div class="mb-3">
+    <label asp-for="CustomerNotes" class="form-label"></label>
+    <textarea asp-for="CustomerNotes" rows="3" class="form-control"></textarea>
+    <span asp-validation-for="CustomerNotes" class="text-danger"></span>
+</div>

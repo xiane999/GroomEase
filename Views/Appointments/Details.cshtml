@@ -1,0 +1,60 @@
+@model Appointment
+@{
+    ViewData["Title"] = "Appointment";
+    var canStaffUpdate = User.IsInRole("Admin") || User.IsInRole("Groomer");
+    var canChange = (User.IsInRole("Admin") || User.IsInRole("Customer")) && (Model.Status == "Pending" || Model.Status == "Confirmed");
+}
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card"><div class="card-body">
+            <div class="d-flex justify-content-between align-items-start">
+                <h4>Appointment #@Model.Id</h4>
+                <partial name="_StatusBadge" model="Model.Status" />
+            </div>
+            <dl class="row mb-0">
+                <dt class="col-sm-4">Date and time</dt><dd class="col-sm-8">@Model.ScheduledAt.ToString("dddd, MMM dd, yyyy h:mm tt")</dd>
+                <dt class="col-sm-4">Pet</dt><dd class="col-sm-8"><a asp-controller="Pets" asp-action="Details" asp-route-id="@Model.PetId">@Model.Pet.Name</a> (@Model.Pet.Breed, @Model.Pet.Size)</dd>
+                <dt class="col-sm-4">Owner</dt><dd class="col-sm-8">@Model.Pet.Owner.FullName @if (!string.IsNullOrEmpty(Model.Pet.Owner.Phone)) { <span class="text-muted">(@Model.Pet.Owner.Phone)</span> }</dd>
+                <dt class="col-sm-4">Service</dt><dd class="col-sm-8">@Model.Service.Name (@Model.Service.DurationMinutes min)</dd>
+                <dt class="col-sm-4">Groomer</dt><dd class="col-sm-8">@(Model.Groomer?.FullName ?? "Not assigned")</dd>
+                <dt class="col-sm-4">Price</dt><dd class="col-sm-8">@Model.Price.Peso()</dd>
+                <dt class="col-sm-4">Owner's notes</dt><dd class="col-sm-8">@(string.IsNullOrEmpty(Model.CustomerNotes) ? "-" : Model.CustomerNotes)</dd>
+                <dt class="col-sm-4">Grooming notes</dt><dd class="col-sm-8">@(string.IsNullOrEmpty(Model.GroomingNotes) ? "-" : Model.GroomingNotes)</dd>
+            </dl>
+        </div></div>
+        <div class="mt-3">
+            <a class="btn btn-outline-secondary" asp-action="Index">Back</a>
+            @if (canChange)
+            {
+                <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@Model.Id">Reschedule / edit</a>
+                <form asp-action="Cancel" asp-route-id="@Model.Id" method="post" class="d-inline" onsubmit="return confirm('Cancel this appointment?');">
+                    <button class="btn btn-outline-danger" type="submit">Cancel appointment</button>
+                </form>
+            }
+        </div>
+    </div>
+    @if (canStaffUpdate)
+    {
+        <div class="col-lg-5">
+            <div class="card"><div class="card-body">
+                <h5>Update status</h5>
+                <form asp-action="UpdateStatus" asp-route-id="@Model.Id" method="post">
+                    <div class="mb-3">
+                        <label class="form-label" for="status">Status</label>
+                        <select name="status" id="status" class="form-select">
+                            @foreach (var s in Statuses.All)
+                            {
+                                <option value="@s" selected="@(Model.Status == s)">@s</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="groomingNotes">Grooming notes</label>
+                        <textarea name="groomingNotes" id="groomingNotes" rows="4" class="form-control" maxlength="500">@Model.GroomingNotes</textarea>
+                    </div>
+                    <button class="btn btn-primary" type="submit">Save</button>
+                </form>
+            </div></div>
+        </div>
+    }
+</div>

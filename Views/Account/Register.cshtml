@@ -1,0 +1,27 @@
+@model RegisterViewModel
+@{ ViewData["Title"] = "Register"; }
+<div class="auth-layout login-layout row align-items-center justify-content-center g-5">
+    <div class="col-lg-5">
+        <div class="login-brand-panel">
+            <img class="login-brand-photo" src="~/images/groom-ease-logo.png" alt="Happy dog on grass" />
+            <h1 class="login-brand-title">Happy Pets<br />Happy Owner</h1>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-body p-4">
+                <h3 class="mb-3">Create a customer account</h3>
+                <form asp-action="Register" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                    <div class="mb-3"><label asp-for="FullName" class="form-label"></label><input asp-for="FullName" class="form-control" /><span asp-validation-for="FullName" class="text-danger"></span></div>
+                    <div class="mb-3"><label asp-for="Email" class="form-label"></label><input asp-for="Email" class="form-control" /><span asp-validation-for="Email" class="text-danger"></span></div>
+                    <div class="mb-3"><label asp-for="Phone" class="form-label"></label><input asp-for="Phone" class="form-control" /><span asp-validation-for="Phone" class="text-danger"></span></div>
+                    <div class="mb-3"><label asp-for="Password" class="form-label"></label><input asp-for="Password" class="form-control" /><span asp-validation-for="Password" class="text-danger"></span></div>
+                    <div class="mb-3"><label asp-for="ConfirmPassword" class="form-label"></label><input asp-for="ConfirmPassword" class="form-control" /><span asp-validation-for="ConfirmPassword" class="text-danger"></span></div>
+                    <button class="btn btn-primary w-100" type="submit">Register</button>
+                </form>
+                <p class="text-center mt-3 mb-0">Already have an account? <a asp-action="Login">Login</a></p>
+            </div>
+        </div>
+    </div>
+</div>

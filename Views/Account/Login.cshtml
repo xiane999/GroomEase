@@ -1,0 +1,38 @@
+@model LoginViewModel
+@{ ViewData["Title"] = "Login"; }
+<div class="login-layout row align-items-center justify-content-center g-5">
+    <div class="col-lg-5">
+        <div class="login-brand-panel">
+            <img class="login-brand-photo" src="~/images/groom-ease-logo.png" alt="Happy dog on grass" />
+            <h1 class="login-brand-title">Happy Pets<br />Happy Owner</h1>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card"><div class="card-body p-4">
+            <h3 class="mb-3">Login</h3>
+            <form asp-action="Login" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <input type="hidden" asp-for="ReturnUrl" />
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Password" class="form-label"></label>
+                    <input asp-for="Password" class="form-control" />
+                    <span asp-validation-for="Password" class="text-danger"></span>
+                </div>
+                <button class="btn btn-primary w-100" type="submit">Login</button>
+            </form>
+            <p class="text-center mt-3 mb-0">No account yet? <a asp-action="Register">Register</a></p>
+        </div></div>
+        <div class="card mt-3"><div class="card-body small text-muted">
+            <strong>Demo accounts</strong><br />
+            Admin: admin@@groomease.com<br />
+            Password : Admin123<br />
+            Groomer: groomer@@groomease.com<br />
+            Password : Groomer123
+        </div></div>
+    </div>
+</div>

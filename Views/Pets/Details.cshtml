@@ -1,0 +1,46 @@
+@model Pet
+@{ ViewData["Title"] = Model.Name; }
+<div class="row g-3">
+    <div class="col-lg-4">
+        <div class="card"><div class="card-body">
+            <h4>@Model.Name</h4>
+            <dl class="mb-0">
+                <dt>Breed</dt><dd>@Model.Breed</dd>
+                <dt>Size</dt><dd>@Model.Size</dd>
+                <dt>Owner</dt><dd>@Model.Owner.FullName @if (!string.IsNullOrEmpty(Model.Owner.Phone)) { <span class="text-muted">(@Model.Owner.Phone)</span> }</dd>
+                <dt>Notes</dt><dd>@(string.IsNullOrEmpty(Model.Notes) ? "-" : Model.Notes)</dd>
+            </dl>
+        </div></div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card"><div class="card-body">
+            <h5>Grooming history</h5>
+            @if (!Model.Appointments.Any())
+            {
+                <p class="text-muted mb-0">No appointments yet.</p>
+            }
+            else
+            {
+                <div class="table-responsive"><table class="table table-sm align-middle mb-0">
+                    <thead><tr><th>Date</th><th>Service</th><th>Groomer</th><th>Status</th><th>Grooming notes</th></tr></thead>
+                    <tbody>
+                    @foreach (var a in Model.Appointments.OrderByDescending(x => x.ScheduledAt))
+                    {
+                        <tr>
+                            <td><a asp-controller="Appointments" asp-action="Details" asp-route-id="@a.Id">@a.ScheduledAt.ToString("MMM dd, yyyy h:mm tt")</a></td>
+                            <td>@a.Service.Name</td>
+                            <td>@(a.Groomer?.FullName ?? "-")</td>
+                            <td><partial name="_StatusBadge" model="a.Status" /></td>
+                            <td>@a.GroomingNotes</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table></div>
+            }
+        </div></div>
+    </div>
+</div>
+<div class="mt-3">
+    @if (User.IsInRole("Groomer")) { <a class="btn btn-outline-secondary" asp-controller="Appointments" asp-action="Index">Back</a> }
+    else { <a class="btn btn-outline-secondary" asp-action="Index">Back to pets</a> }
+</div>

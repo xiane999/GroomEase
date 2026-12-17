@@ -1,0 +1,74 @@
+@model DashboardViewModel
+@{ ViewData["Title"] = "Dashboard"; }
+<h3 class="mb-3">Dashboard</h3>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3"><div class="card stat-card"><div class="card-body"><div class="text-muted small">Today's appointments</div><div class="display-6">@Model.TodayCount</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card stat-card"><div class="card-body"><div class="text-muted small">Pending</div><div class="display-6">@Model.PendingCount</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card stat-card"><div class="card-body"><div class="text-muted small">Completed</div><div class="display-6">@Model.CompletedCount</div></div></div></div>
+    @if (Model.IsCustomer)
+    {
+        <div class="col-6 col-lg-3"><div class="card stat-card"><div class="card-body"><div class="text-muted small">My pets</div><div class="display-6">@Model.PetCount</div></div></div></div>
+    }
+    else
+    {
+        <div class="col-6 col-lg-3"><div class="card stat-card"><div class="card-body"><div class="text-muted small">Income this month</div><div class="display-6">@Model.IncomeThisMonth.Peso()</div></div></div></div>
+    }
+</div>
+
+@if (!Model.IsCustomer)
+{
+    <div class="row g-3 mb-4">
+        <div class="col-lg-7"><div class="card"><div class="card-body"><h6>Appointments per day (3 days back to 3 days ahead)</h6><canvas id="dayChart" height="120"></canvas></div></div></div>
+        <div class="col-lg-5"><div class="card"><div class="card-body"><h6>Share of each service</h6><canvas id="serviceChart" height="200"></canvas></div></div></div>
+    </div>
+}
+
+<div class="card">
+    <div class="card-body">
+        <h6>Upcoming appointments</h6>
+        @if (!Model.Upcoming.Any())
+        {
+            <p class="text-muted mb-0">No upcoming appointments.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead><tr><th>When</th><th>Pet</th><th>Service</th><th>Groomer</th><th>Status</th><th></th></tr></thead>
+                    <tbody>
+                    @foreach (var a in Model.Upcoming)
+                    {
+                        <tr>
+                            <td>@a.ScheduledAt.ToString("MMM dd, h:mm tt")</td>
+                            <td>@a.Pet.Name</td>
+                            <td>@a.Service.Name</td>
+                            <td>@(a.Groomer?.FullName ?? "-")</td>
+                            <td><partial name="_StatusBadge" model="a.Status" /></td>
+                            <td><a class="btn btn-sm btn-outline-primary" asp-controller="Appointments" asp-action="Details" asp-route-id="@a.Id">View</a></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    @if (!Model.IsCustomer)
+    {
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+        <script>
+            new Chart(document.getElementById('dayChart'), {
+                type: 'bar',
+                data: { labels: @Json.Serialize(Model.DayLabels), datasets: [{ label: 'Appointments', data: @Json.Serialize(Model.DayCounts), backgroundColor: '#0d6efd' }] },
+                options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+            });
+            new Chart(document.getElementById('serviceChart'), {
+                type: 'doughnut',
+                data: { labels: @Json.Serialize(Model.ServiceLabels), datasets: [{ data: @Json.Serialize(Model.ServiceCounts), backgroundColor: ['#0d6efd', '#198754', '#ffc107', '#dc3545', '#6f42c1', '#20c997'] }] }
+            });
+        </script>
+    }
+}

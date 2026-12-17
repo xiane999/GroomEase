@@ -1,0 +1,98 @@
+@model ReportViewModel
+@{
+    ViewData["Title"] = "Reports";
+    var isAdmin = User.IsInRole("Admin");
+}
+<div class="d-flex justify-content-between align-items-center mb-3 d-print-none">
+    <h3 class="mb-0">Reports</h3>
+    <button class="btn btn-outline-secondary" type="button" onclick="window.print()">Print / Save as PDF</button>
+</div>
+<p class="text-muted d-print-none">@(isAdmin ? "These reports cover the whole shop." : "These reports cover your own appointments.") To save a PDF, choose "Save as PDF" in the print window.</p>
+
+<form method="get" class="row g-2 mb-4 d-print-none">
+    <div class="col-auto"><label class="form-label mb-0 small">Day</label><input type="date" name="date" value="@Model.Date.ToString("yyyy-MM-dd")" class="form-control" /></div>
+    <div class="col-auto"><label class="form-label mb-0 small">Month</label><input type="month" name="month" value="@Model.MonthStart.ToString("yyyy-MM")" class="form-control" /></div>
+    <div class="col-auto align-self-end"><button class="btn btn-primary" type="submit">Show</button></div>
+</form>
+
+<div class="card mb-4"><div class="card-body">
+    <h5>Daily appointments: @Model.Date.ToString("dddd, MMM dd, yyyy")</h5>
+    @if (!Model.Daily.Any()) { <p class="text-muted mb-0">No appointments on this day.</p> }
+    else
+    {
+        <div class="table-responsive"><table class="table table-sm align-middle mb-0">
+            <thead><tr><th>Time</th><th>Pet</th><th>Owner</th><th>Service</th><th>Groomer</th><th>Status</th></tr></thead>
+            <tbody>
+            @foreach (var a in Model.Daily)
+            {
+                <tr>
+                    <td>@a.ScheduledAt.ToString("h:mm tt")</td>
+                    <td>@a.Pet.Name</td>
+                    <td>@a.Pet.Owner.FullName</td>
+                    <td>@a.Service.Name</td>
+                    <td>@(a.Groomer?.FullName ?? "-")</td>
+                    <td><partial name="_StatusBadge" model="a.Status" /></td>
+                </tr>
+            }
+            </tbody>
+        </table></div>
+    }
+</div></div>
+
+<div class="card mb-4"><div class="card-body">
+    <h5>Monthly income: @Model.MonthStart.ToString("MMMM yyyy")</h5>
+    <p class="mb-2">Total from completed appointments: <strong>@Model.MonthIncome.Peso()</strong> (@Model.MonthCompleted.Count completed)</p>
+    @if (Model.MonthCompleted.Any())
+    {
+        <div class="table-responsive"><table class="table table-sm align-middle mb-0">
+            <thead><tr><th>Date</th><th>Pet</th><th>Service</th><th>Groomer</th><th class="text-end">Price</th></tr></thead>
+            <tbody>
+            @foreach (var a in Model.MonthCompleted)
+            {
+                <tr>
+                    <td>@a.ScheduledAt.ToString("MMM dd, h:mm tt")</td>
+                    <td>@a.Pet.Name</td>
+                    <td>@a.Service.Name</td>
+                    <td>@(a.Groomer?.FullName ?? "-")</td>
+                    <td class="text-end">@a.Price.Peso()</td>
+                </tr>
+            }
+            </tbody>
+        </table></div>
+    }
+</div></div>
+
+<div class="row g-3">
+    <div class="col-lg-6"><div class="card h-100"><div class="card-body">
+        <h5>Most-used services</h5>
+        @if (!Model.ServiceStats.Any()) { <p class="text-muted mb-0">No completed services this month.</p> }
+        else
+        {
+            <table class="table table-sm mb-0">
+                <thead><tr><th>Service</th><th class="text-end">Times</th><th class="text-end">Income</th></tr></thead>
+                <tbody>
+                @foreach (var s in Model.ServiceStats)
+                {
+                    <tr><td>@s.Name</td><td class="text-end">@s.Count</td><td class="text-end">@s.Income.Peso()</td></tr>
+                }
+                </tbody>
+            </table>
+        }
+    </div></div></div>
+    <div class="col-lg-6"><div class="card h-100"><div class="card-body">
+        <h5>@(isAdmin ? "Summary per groomer" : "My summary")</h5>
+        @if (!Model.GroomerStats.Any()) { <p class="text-muted mb-0">No completed services this month.</p> }
+        else
+        {
+            <table class="table table-sm mb-0">
+                <thead><tr><th>Groomer</th><th class="text-end">Completed</th><th class="text-end">Income</th></tr></thead>
+                <tbody>
+                @foreach (var g in Model.GroomerStats)
+                {
+                    <tr><td>@g.Name</td><td class="text-end">@g.Count</td><td class="text-end">@g.Income.Peso()</td></tr>
+                }
+                </tbody>
+            </table>
+        }
+    </div></div></div>
+</div>

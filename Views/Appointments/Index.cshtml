@@ -1,0 +1,60 @@
+@model List<Appointment>
+@{
+    ViewData["Title"] = "Appointments";
+    var isAdmin = User.IsInRole("Admin");
+    var isGroomer = User.IsInRole("Groomer");
+    var isCustomer = User.IsInRole("Customer");
+    var status = ViewBag.Status as string;
+    var date = ViewBag.Date as string;
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">@(isCustomer ? "My appointments" : isGroomer ? "My assigned appointments" : "Appointments")</h3>
+    @if (!isGroomer) { <a class="btn btn-primary" asp-action="Create">Book appointment</a> }
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-auto">
+        <select name="status" class="form-select">
+            <option value="">All statuses</option>
+            @foreach (var s in Statuses.All)
+            {
+                <option value="@s" selected="@(status == s)">@s</option>
+            }
+        </select>
+    </div>
+    <div class="col-auto"><input type="date" name="date" value="@date" class="form-control" /></div>
+    <div class="col-auto">
+        <button class="btn btn-outline-primary" type="submit">Filter</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Clear</a>
+    </div>
+</form>
+
+<div class="card"><div class="table-responsive"><table class="table align-middle mb-0">
+    <thead><tr>
+        <th>Date and time</th><th>Pet</th>@if (!isCustomer) { <th>Owner</th> }<th>Service</th>@if (!isGroomer) { <th>Groomer</th> }<th>Price</th><th>Status</th><th></th>
+    </tr></thead>
+    <tbody>
+    @foreach (var a in Model)
+    {
+        <tr>
+            <td>@a.ScheduledAt.ToString("MMM dd, yyyy h:mm tt")</td>
+            <td>@a.Pet.Name</td>
+            @if (!isCustomer) { <td>@a.Pet.Owner.FullName</td> }
+            <td>@a.Service.Name</td>
+            @if (!isGroomer) { <td>@(a.Groomer?.FullName ?? "-")</td> }
+            <td>@a.Price.Peso()</td>
+            <td><partial name="_StatusBadge" model="a.Status" /></td>
+            <td class="text-end text-nowrap">
+                <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@a.Id">View</a>
+                @if (isAdmin)
+                {
+                    <form asp-action="Delete" asp-route-id="@a.Id" method="post" class="d-inline" onsubmit="return confirm('Delete this appointment?');">
+                        <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                    </form>
+                }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table></div></div>
+@if (!Model.Any()) { <p class="text-muted mt-3">No appointments found.</p> }

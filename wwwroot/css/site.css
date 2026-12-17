@@ -1,0 +1,48 @@
+body {
+  display: flex;
+  min-height: 100vh;
+  min-height: 100dvh;
+  flex-direction: column;
+  background: #f6f8fb;
+}
+main { flex: 1 0 auto; }
+footer { width: 100%; flex-shrink: 0; }
+.navbar-brand { font-weight: 700; letter-spacing: .5px; }
+.card { border: 0; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+.stat-card .display-6 { font-weight: 700; }
+.table thead th { white-space: nowrap; }
+.login-layout { min-height: calc(100vh - 180px); }
+.login-brand-panel { text-align: center; }
+.login-brand-photo {
+  display: block;
+  width: min(100%, 320px);
+  aspect-ratio: 1;
+  object-fit: cover;
+  border: 8px solid #0d6efd;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: 0 12px 32px rgba(0,0,0,.14);
+  margin: 0 auto;
+}
+.login-brand-title {
+  margin-top: 1.5rem;
+  color: #0d6efd;
+  font-size: clamp(1.7rem, 3vw, 2.4rem);
+  font-weight: 700;
+}
+.startup-feature {
+  height: 100%;
+  padding: .75rem .4rem;
+  border: 1px solid rgba(13, 110, 253, .12);
+  border-radius: .5rem;
+  background: #f8fbff;
+}
+@media (max-width: 991.98px) {
+  .login-layout { min-height: 0; }
+  .login-brand-photo { width: min(55vw, 240px); }
+  .login-brand-title { margin-top: .75rem; }
+}
+@media print {
+  body { background: #fff; }
+  .card { box-shadow: none; border: 1px solid #ddd; }
+}

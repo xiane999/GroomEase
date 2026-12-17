@@ -1,0 +1,41 @@
+@{ ViewData["Title"] = "Welcome"; }
+<div class="auth-layout login-layout row align-items-center justify-content-center g-5">
+    <div class="col-lg-5">
+        <div class="login-brand-panel">
+            <img class="login-brand-photo" src="~/images/groom-ease-logo.png" alt="Happy dog on grass" />
+            <h1 class="login-brand-title">Happy Pets<br />Happy Owner</h1>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-body p-4">
+                <h2 class="fw-bold mb-2">Welcome to GroomEase</h2>
+                <p class="text-muted mb-4">A pet grooming appointment and management system.</p>
+                <div class="d-grid gap-2">
+                    <a class="btn btn-primary" asp-controller="Account" asp-action="Login">Login</a>
+                    <a class="btn btn-outline-primary" asp-controller="Account" asp-action="Register">Register as a customer</a>
+                </div>
+                <div class="row g-2 mt-4 text-center">
+                    <div class="col-4">
+                        <div class="startup-feature">
+                            <strong>Book online</strong>
+                            <p class="small text-muted mb-0">Choose a pet, service, and time.</p>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="startup-feature">
+                            <strong>Pet records</strong>
+                            <p class="small text-muted mb-0">Keep notes and grooming history.</p>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="startup-feature">
+                            <strong>Reports</strong>
+                            <p class="small text-muted mb-0">View schedules and income.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
